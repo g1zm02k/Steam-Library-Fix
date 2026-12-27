@@ -1,20 +1,19 @@
-﻿#Requires AutoHotkey 2.0+
+#Requires AutoHotkey 2.0+
 #SingleInstance Force
 SetRegView(32)
-VER:='1.2.0',RPO:='g1zm02k/Steam-Library-Fix'
+VER:='1.2.1',RPO:='g1zm02k/Steam-Library-Fix'
 
 ;Actual Search Values
-RM1:='.*?17uEB[^\{]*\{bo.*?\}\.Lib.*'
-RR1:='`aim)(.*?17uEB[^\{]*\{)bo.*?(\}\.Lib.*)'
-RT1:='.*?17uEB[^\{]*\{di.*?\}\.Lib.*'
-RM2:='.*?3SkuN[^\{]*\{bo.*?\}.*'
-RR2:='`aim)(.*?3SkuN[^\{]*\{)bo.*?(\}.*)'
-RT2:='.*?3SkuN[^\{]*\{di.*?;\}.*'
-RM3:='.*?_3LKQ[^\{]*\{co.*?\}.*'
-RR3:='`aim)(.*?_3LKQ[^\{]*\{)co.*?(\}.*)'
-RT3:='.*?_3LKQ[^\{]*\{di.*?;\}.*'
+RM1:='.txLryFC2Jig-\{bo.*?(\})'
+RR1:='`aim)(.*?.txLryFC2Jig-{)bo.*?(\}.*)'
+RT1:='.txLryFC2Jig-\{di.*?\}'
+RM2:='.E7wIk29vQGI-{bo.*?\}.*'
+RR2:='`aim)(.*?.E7wIk29vQGI-{)bo.*?(\}.*)'
+RT2:='.E7wIk29vQGI-{di.*?;\}'
+RM3:='._-7-qiduVay0-{co.*?\}.*'
+RR3:='`aim)(.*?._-7-qiduVay0-{)co.*?(\}.*)'
+RT3:='._-7-qiduVay0-{di.*?;\}'
 REP:='$1display:none !important;$2'
-
 
 If (DIR:=SteamDir())
   SetWorkingDir(DIR)
@@ -28,7 +27,7 @@ GOO.AddProgress(CP(1,1,W-2,H-2,'192B3E',1,1))
 ;Top Section 25px
 GOO.SetFont('s14','Consolas')
 GOO.AddProgress(CP(1,1,W-2,24,'313842',1,1))
-GOO.AddText(CP(2,2,W-28,22,'1A9FFF','171D25',2),'STEAM Library Fix')
+GOO.AddText(CP(2,2,W-28,22,'1A9FFF','171D25',2),'STEAM Library Fix 2026')
 .OnEvent('Click',DT)
 ;Close Button 25px
 GOO.AddProgress(CP(W-26,1,24,24,'313842',1,1))
@@ -120,9 +119,12 @@ FX(CT){
   DetectHiddenWindows(1)
   DET:=WinExist(SWH)
   If (DET||UND){
-    RES:=MsgBox('Steam needs to restart for changes to take effect.','Notice',0x1030) 
+    RES:=MsgBox('Restart Steam when fixed?','Last question...',0x1023)
+    If (RES='Cancel')
+      Return
     EXE:=RegExReplace(WinGetProcessPath(SWH),'(.*)bin.*','$1steam.exe')
-    ProcessClose('steamwebhelper.exe')
+    If (RES='Yes')
+      ProcessClose('steamwebhelper.exe')
   }
   CNT:=0,SIZ:=StrLen(CSS)
   Loop 3{
@@ -136,11 +138,15 @@ FX(CT){
     }
   }
 
+
+
 ;xyzfix - replace with ini (changes only); regex vs. position (proximity check maybe)?!
   If CNT{
     FileMove(FIL,SubStr(FIL,1,-3) 'bup',1)
     FileAppend(CSS Format('{: ' SIZ-StrLen(CSS) '}',' '),FIL)
   }
+
+
 
   RunWait(RegExReplace(DIR,'steamui\\css\\','steam.exe'))
   If EXE{
@@ -159,13 +165,8 @@ CP(X,Y,W:=0,H:=0,F:=0,B:=0,O:=0)=>'x' X ' y' Y (W?' w' W:'') (H?' h' H:'') (F?' 
 ;Check all CSS files for matches
 FindCSS(){
   Loop Files '*.css'{
-    If RegExMatch(CSS:=FileRead(A_LoopFileName),RM1)
+    If RegExMatch(CSS:=FileRead(A_LoopFileName),RM1) || RegExMatch(CSS:=FileRead(A_LoopFileName),RT1)
       Return {C:CSS,F:A_LoopFileName}
-
-;xyzfix - check ini/file date changes? FileGetTime(FIL,'M') - Modified time!
-    Else
-      Return {C:FileRead('sp.css'),F:'sp.css'}
-
   }
 }
 
